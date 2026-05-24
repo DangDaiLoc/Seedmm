@@ -1,0 +1,72 @@
+-- Garden Tower Defense - Seed Display
+-- LocalScript đặt trong StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+-- ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SeedGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player.PlayerGui
+
+-- Frame nền
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 240, 0, 55)
+frame.Position = UDim2.new(0, 15, 0, 15)
+frame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+frame.BackgroundTransparency = 0.35
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 14)
+
+-- Viền
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(100, 100, 100)
+stroke.Thickness = 1.5
+stroke.Parent = frame
+
+-- Label Seed (Rainbow)
+local seedLabel = Instance.new("TextLabel")
+seedLabel.Size = UDim2.new(1, -16, 1, 0)
+seedLabel.Position = UDim2.new(0, 8, 0, 0)
+seedLabel.BackgroundTransparency = 1
+seedLabel.TextScaled = true
+seedLabel.Font = Enum.Font.GothamBold
+seedLabel.Text = "🌱 Seed: loading..."
+seedLabel.TextXAlignment = Enum.TextXAlignment.Left
+seedLabel.Parent = frame
+
+-- Tìm giá trị tự động
+local function findValue(names)
+    local locations = {
+        player:FindFirstChild("leaderstats"),
+        player:FindFirstChild("PlayerData"),
+        player:FindFirstChild("Data"),
+        player:FindFirstChild("stats"),
+        player:FindFirstChild("GameData"),
+    }
+    for _, loc in ipairs(locations) do
+        if loc then
+            for _, name in ipairs(names) do
+                local val = loc:FindFirstChild(name)
+                if val and val.Value ~= nil then
+                    return tostring(val.Value)
+                end
+            end
+        end
+    end
+    return "N/A"
+end
+
+-- Loop cập nhật + rainbow seed
+local hue = 0
+RunService.Heartbeat:Connect(function(dt)
+    hue = (hue + dt * 0.7) % 1
+    seedLabel.TextColor3 = Color3.fromHSV(hue, 1, 1)
+
+    local seed = findValue({"Seed", "Seeds", "seed", "SeedCount"})
+    seedLabel.Text = "🌱 Seed: " .. seed
+end)
